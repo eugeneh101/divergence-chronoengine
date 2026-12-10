@@ -1,0 +1,29 @@
+# Python & uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secrets & local env
+.env
+!.env.example
+*.pem
+*-key.json
+credentials*.json
+
+# ADK & agents-cli
+.adk/
+.google-agents-cli/
+/artifacts/
+.agents-cli-scripts/
+/.agents-cli-original/
+
+# Terraform (Phase 2)
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/

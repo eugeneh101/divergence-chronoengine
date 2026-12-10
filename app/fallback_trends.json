@@ -1,0 +1,74 @@
+[
+  {
+    "topic_id": "fallback_1",
+    "headline": "Global central banks experiment with programmable digital reserve tokens",
+    "category": "economy",
+    "fictional_inspiration_seed": "An overnight glitch in a fictional municipal clearinghouse causes a small harbor city's digital currency to expire whenever citizens tell a lie."
+  },
+  {
+    "topic_id": "fallback_2",
+    "headline": "Deep-ocean submersibles uncover unusual hydrothermal mineral spires",
+    "category": "science",
+    "fictional_inspiration_seed": "A marine robotics crew towing an acoustic beacon off a misty archipelago picks up rhythmic tapping that mimics an old maritime weather code."
+  },
+  {
+    "topic_id": "fallback_3",
+    "headline": "Autonomous delivery fleets expand across dense metropolitan neighborhoods",
+    "category": "technology",
+    "fictional_inspiration_seed": "A fleet of polite sidewalk courier bots in a rain-slicked metropolis begins rerouting every umbrella and thermos to a single abandoned theater."
+  },
+  {
+    "topic_id": "fallback_4",
+    "headline": "Commercial lunar relay satellites test optical laser communications",
+    "category": "space",
+    "fictional_inspiration_seed": "A junior telemetry archivist at a hilltop observatory intercepts an extra millisecond of echo bouncing back from a brand-new lunar relay mirror."
+  },
+  {
+    "topic_id": "fallback_5",
+    "headline": "Major museums adopt AI spectroscopy to verify Renaissance brushwork",
+    "category": "culture",
+    "fictional_inspiration_seed": "During a routine midnight scan at a grand civic gallery, an underpainting reveals a modern transit map hidden beneath a 17th-century seascape."
+  },
+  {
+    "topic_id": "fallback_6",
+    "headline": "High-speed rail consortiums unveil night-sleeper revival routes",
+    "category": "transit",
+    "fictional_inspiration_seed": "Passengers aboard the inaugural midnight express between two rival capitals discover the dining car prints tomorrow's breakfast menus—and tomorrow's alibis."
+  },
+  {
+    "topic_id": "fallback_7",
+    "headline": "Urban vertical farms scale up rare heirloom saffron and spice production",
+    "category": "food",
+    "fictional_inspiration_seed": "Inside a 40-story hydroponic tower, a head botanist notices the prized crimson harvest blooms only when the building's elevator plays a specific out-of-tune jingle."
+  },
+  {
+    "topic_id": "fallback_8",
+    "headline": "Pro sports leagues debate real-time biomechanical wearables on the field",
+    "category": "sports",
+    "fictional_inspiration_seed": "An underdog baseball club's backup catcher realizes the stadium's new pitch-prediction display is broadcasting advice from an unregistered seat in the upper deck."
+  },
+  {
+    "topic_id": "fallback_9",
+    "headline": "Grid-scale thermal sand batteries enter testing in northern industrial towns",
+    "category": "energy",
+    "fictional_inspiration_seed": "Engineers commissioning a giant glowing sand silo in a snowy fjord town notice every compass within three blocks now points straight toward the bakery next door."
+  },
+  {
+    "topic_id": "fallback_10",
+    "headline": "Consumer smart glasses add live multilingual street-sign translation",
+    "category": "gadgets",
+    "fictional_inspiration_seed": "A mild-mannered tour guide testing beta translation frames discovers every billboard in the historic district renders an extra footnote nobody else can see."
+  },
+  {
+    "topic_id": "fallback_11",
+    "headline": "International climate accords fund floating modular wetland barriers",
+    "category": "environment",
+    "fictional_inspiration_seed": "A coastal town wakes up to find its brand-new floating reed island has drifted three meters overnight and attracted a flock of suspiciously punctual pelicans."
+  },
+  {
+    "topic_id": "fallback_12",
+    "headline": "Biotech labs race to synthesize spider-silk textiles for ultralight gear",
+    "category": "biotech",
+    "fictional_inspiration_seed": "A quirky outdoor-gear startup's prototype ultralight jacket hums in harmony whenever its wearer walks past a locked safe."
+  }
+]

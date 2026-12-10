@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Divergence ChronoEngine (Phase 1)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 780px;
+      margin: 2rem auto;
+      padding: 0 1rem 4rem;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #fafafa;
+    }
+    h1 { margin-bottom: 0.25rem; }
+    .subtitle { color: #6b7280; margin-top: 0; font-size: 0.95rem; }
+    .controls, .panel, .confirm-box {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    input, select, button {
+      font: inherit;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: #fff;
+      color: #111827;
+    }
+    .status {
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+      font-size: 0.9rem;
+      color: #374151;
+      padding: 0.5rem 0.75rem;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      border-radius: 4px;
+      margin: 0.75rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #d1d5db;
+      border-top-color: #111827;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .guardrail {
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+      padding: 0.75rem;
+      border-radius: 4px;
+      margin: 0.75rem 0;
+    }
+    .chapter {
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .chapter:last-child { border-bottom: none; margin-bottom: 0; }
+    .chapter-meta { font-size: 0.85rem; color: #6b7280; font-weight: 600; }
+    .headline-list {
+      display: grid;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+    .headline-btn {
+      text-align: left;
+      background: #fff;
+      color: #111827;
+      border: 1px solid #9ca3af;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+    }
+    .headline-btn:hover:not(:disabled) { background: #f3f4f6; border-color: #111827; }
+    .genre-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #4b5563;
+      margin-right: 0.5rem;
+    }
+    .confirm-box {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .epilogue {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 0.75rem 1rem;
+      margin-top: 1rem;
+    }
+    .hidden { display: none; }
+    .small { font-size: 0.85rem; color: #6b7280; }
+    .choices-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .news-spark-line {
+      margin-top: 0.35rem;
+      color: #4b5563;
+      font-size: 0.85rem;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label.hidden { display: none; }
+    .toggle-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 36px;
+      height: 20px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid #9ca3af;
+      background: #d1d5db;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s ease;
+    }
+    .toggle-switch:checked {
+      background: #111827;
+      border-color: #111827;
+    }
+    .toggle-switch:checked::after {
+      transform: translateX(16px);
+    }
+  </style>
+</head>
+<body>
+  <h1>Divergence ChronoEngine</h1>
+  <p class="subtitle">
+    Phase 1 bare-bones runner — fictional stories inspired by today's headlines.
+  </p>
+
+  <div class="controls">
+    <input
+      id="optionalTheme"
+      type="text"
+      placeholder="Optional story seed (e.g., crypto prices fall)"
+      style="flex: 1; min-width: 220px;"
+    />
+    <button id="startBtn" type="button">Start New Story</button>
+  </div>
+
+  <div id="statusBar" class="status">
+    <span id="statusSpinner" class="spinner hidden"></span>
+    <span id="statusText">Ready. Click "Start New Story" to spark 4 headlines.</span>
+  </div>
+  <div id="guardrailBox" class="guardrail hidden"></div>
+
+  <div id="storyPanel" class="panel hidden">
+    <h2 style="margin-top: 0;">Story So Far</h2>
+    <div id="storyMeta" class="small" style="margin-bottom: 0.75rem;"></div>
+    <div id="storyChapters"></div>
+    <div id="epilogueBox" class="epilogue hidden"></div>
+  </div>
+
+  <div id="choicesPanel" class="panel hidden">
+    <div class="choices-header">
+      <h2 id="choicesTitle" style="margin: 0;">Choose a Headline</h2>
+      <label id="newsSparkToggleLabel" class="small toggle-label hidden">
+        <input id="newsSparkToggle" type="checkbox" role="switch" class="toggle-switch" />
+        Show real news inspiration
+      </label>
+    </div>
+    <div id="choicesStatus" class="small"></div>
+    <div id="headlineList" class="headline-list"></div>
+  </div>
+
+  <div id="storyActionPanel" class="panel hidden">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+      <button id="downloadBtn" type="button">Download Full Story (.txt)</button>
+      <button id="playAgainBtn" type="button" class="secondary">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const USER_ID = "local_player";
+    let sessionId = null;
+    let latestPayload = null;
+    let busy = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    const FLAVOR_PHRASES = [
+      "Entering the divergence...",
+      "Jumping into alternate dimensions...",
+      "Splitting the timeline...",
+      "Scanning parallel realities...",
+      "Bending today's headlines...",
+      "Tuning the ChronoEngine...",
+      "Charting divergent fates...",
+      "Weaving alternate timelines...",
+    ];
+
+    let currentStage = "";
+    let currentAgentKey = "";
+    let currentFlavorPhrase = "";
+    let stageTimer = null;
+    let stageStartedAt = 0;
+
+    function pickFlavorPhrase(exclude = "") {
+      const pool = FLAVOR_PHRASES.filter((p) => p !== exclude);
+      return pool[Math.floor(Math.random() * pool.length)] || FLAVOR_PHRASES[0];
+    }
+
+    function setStatus(text, spinning = false) {
+      $("statusSpinner").classList.toggle("hidden", !spinning);
+      $("statusText").textContent = text;
+    }
+
+    function startProgressTimer(initialStage, initialKey = "") {
+      stopProgressTimer();
+      currentStage = initialStage;
+      currentAgentKey = initialKey;
+      currentFlavorPhrase = pickFlavorPhrase();
+      stageStartedAt = performance.now();
+      const render = () => {
+        const secs = ((performance.now() - stageStartedAt) / 1000).toFixed(1);
+        setStatus(
+          `${currentFlavorPhrase} · ${currentStage} (${secs}s)`,
+          true
+        );
+      };
+      render();
+      stageTimer = setInterval(render, 100);
+    }
+
+    function stopProgressTimer() {
+      if (stageTimer) {
+        clearInterval(stageTimer);
+        stageTimer = null;
+      }
+    }
+
+    function setBusy(isBusy) {
+      busy = isBusy;
+      $("startBtn").disabled = isBusy;
+      $("downloadBtn").disabled = isBusy;
+      document.querySelectorAll(".headline-btn").forEach((b) => (b.disabled = isBusy));
+    }
+
+    function showGuardrail(notice) {
+      if (notice) {
+        $("guardrailBox").textContent = notice;
+        $("guardrailBox").classList.remove("hidden");
+      } else {
+        $("guardrailBox").classList.add("hidden");
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderChapters(chapters, bible) {
+      if (!chapters || chapters.length === 0) {
+        $("storyPanel").classList.add("hidden");
+        return;
+      }
+      $("storyPanel").classList.remove("hidden");
+      if (bible) {
+        const trail = (bible.genre_trail || []).join(" → ");
+        const resolved = (bible.open_loops || []).filter((l) => l.status === "resolved").length;
+        const total = (bible.open_loops || []).length;
+        $("storyMeta").textContent =
+          `Genre Trail: ${trail} | Open Loops Closed: ${resolved}/${total}`;
+      }
+      $("storyChapters").innerHTML = chapters
+        .map(
+          (c) => `
+          <div class="chapter">
+            <div class="chapter-meta">Act ${c.act_number} · ${escapeHtml(c.genre)}</div>
+            <h3 style="margin: 0.25rem 0 0.5rem;">${escapeHtml(c.headline)}</h3>
+            <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(c.chapter_text)}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function syncNewsSparkVisibility() {
+      const show = $("newsSparkToggle").checked;
+      document.querySelectorAll(".news-spark-line").forEach((el) => {
+        el.classList.toggle("hidden", !show);
+      });
+    }
+
+    $("newsSparkToggle").addEventListener("change", syncNewsSparkVisibility);
+
+    function renderChoices(choices, phase) {
+      if (!choices || choices.length === 0) {
+        $("choicesPanel").classList.add("hidden");
+        return;
+      }
+      $("choicesPanel").classList.remove("hidden");
+      $("choicesTitle").textContent =
+        phase === "awaiting_finale_choice"
+          ? "Final Turn — Choose Your Ending Headline"
+          : "Choose a Headline";
+      const hasSparks = choices.some((c) => Boolean(c.news_spark));
+      $("newsSparkToggleLabel").classList.toggle("hidden", !hasSparks);
+      $("choicesStatus").textContent = "";
+      $("headlineList").innerHTML = "";
+
+      for (const card of choices) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "headline-btn";
+        const sparkHtml = card.news_spark
+          ? `<div class="news-spark-line hidden">Inspired by: ${escapeHtml(card.news_spark)}</div>`
+          : "";
+        btn.innerHTML = `<span class="genre-tag">[${escapeHtml(card.genre)}]</span> ${escapeHtml(card.headline)}${sparkHtml}`;
+        btn.onclick = () => chooseOption(card);
+        $("headlineList").appendChild(btn);
+      }
+      syncNewsSparkVisibility();
+    }
+
+    function applyPayload(payload) {
+      if (!payload) return;
+      latestPayload = payload;
+      showGuardrail(payload.guardrail_notice);
+      if (payload.message) {
+        setStatus(
+          `[Act ${payload.act_number}/${payload.num_acts}] ${payload.message}`
+        );
+      }
+      renderChapters(payload.story_so_far || [], payload.story_bible);
+      renderChoices(payload.headline_choices || [], payload.phase);
+
+      if (payload.phase === "completed" || payload.epilogue) {
+        if (payload.epilogue) {
+          $("epilogueBox").innerHTML =
+            `<strong>Reality Spark vs. Your Timeline:</strong><br/>${escapeHtml(payload.epilogue)}`;
+          $("epilogueBox").classList.remove("hidden");
+        }
+        $("storyActionPanel").classList.remove("hidden");
+      } else {
+        $("epilogueBox").classList.add("hidden");
+        $("storyActionPanel").classList.add("hidden");
+      }
+    }
+
+    function downloadFullStory() {
+      if (!latestPayload || !(latestPayload.story_so_far || []).length) return;
+      const chapters = latestPayload.story_so_far;
+      const bible = latestPayload.story_bible || {};
+      const trail = (bible.genre_trail || []).join(" -> ");
+      const lines = [
+        "Divergence ChronoEngine",
+        "=======================",
+        "",
+      ];
+      if (bible.news_spark) {
+        lines.push(`News Spark: ${bible.news_spark}`);
+      }
+      if (trail) {
+        lines.push(`Genre Trail: ${trail}`);
+      }
+      lines.push("", "----------------------------------------", "");
+
+      for (const ch of chapters) {
+        lines.push(`ACT ${ch.act_number} [${ch.genre}]`);
+        lines.push(ch.headline);
+        lines.push("");
+        lines.push(ch.chapter_text);
+        lines.push("", "----------------------------------------", "");
+      }
+
+      if (latestPayload.epilogue) {
+        lines.push("REALITY SPARK VS. YOUR TIMELINE");
+        lines.push(latestPayload.epilogue);
+        lines.push("");
+      }
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = (chapters[0].headline || "divergence-story")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 48);
+      a.href = url;
+      a.download = `${slug || "divergence-story"}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function streamGameTurn(requestBody, initialStage, initialKey = "") {
+      startProgressTimer(initialStage, initialKey);
+      try {
+        const resp = await fetch("/api/game/turn/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody),
+        });
+        if (!resp.ok) {
+          let detail = `HTTP ${resp.status}`;
+          try {
+            const errJson = await resp.json();
+            if (errJson.detail) detail = errJson.detail;
+          } catch (_) {}
+          throw new Error(detail);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalEvent = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+
+          for (const frame of frames) {
+            const dataLine = frame
+              .split("\n")
+              .find((line) => line.startsWith("data: "));
+            if (!dataLine) continue;
+            const evt = JSON.parse(dataLine.slice(6));
+            if (evt.type === "progress" && evt.agent) {
+              const nextKey = evt.agent_key || evt.agent;
+              if (nextKey !== currentAgentKey) {
+                currentAgentKey = nextKey;
+                currentFlavorPhrase = pickFlavorPhrase(currentFlavorPhrase);
+              }
+              currentStage = `${evt.agent} [step @ ${evt.elapsed_s}s]`;
+            } else if (evt.type === "error") {
+              throw new Error(evt.message || "Stream error");
+            } else if (evt.type === "result") {
+              finalEvent = evt;
+            }
+          }
+        }
+        return finalEvent;
+      } finally {
+        stopProgressTimer();
+      }
+    }
+
+    async function startNewStory() {
+      setBusy(true);
+      sessionId = null;
+      latestPayload = null;
+      showGuardrail(null);
+      $("storyMeta").textContent = "";
+      $("storyChapters").innerHTML = "";
+      $("epilogueBox").innerHTML = "";
+      $("epilogueBox").classList.add("hidden");
+      $("headlineList").innerHTML = "";
+      $("newsSparkToggleLabel").classList.add("hidden");
+      $("newsSparkToggle").checked = false;
+      $("storyPanel").classList.add("hidden");
+      $("choicesPanel").classList.add("hidden");
+      $("storyActionPanel").classList.add("hidden");
+
+      try {
+        const optionalTheme = $("optionalTheme").value.trim() || null;
+        const data = await streamGameTurn(
+          {
+            session_id: null,
+            user_id: USER_ID,
+            action: "start",
+            optional_story_seed: optionalTheme,
+          },
+          "NewsResearchAgent (searching live news)",
+          "news_research_agent"
+        );
+        if (data) {
+          sessionId = data.session_id;
+          applyPayload(data.payload);
+        }
+      } catch (err) {
+        setStatus(`Error starting story: ${err.message}`, false);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function chooseOption(card) {
+      if (!sessionId || busy) return;
+      setBusy(true);
+
+      // Reveal the clicked chapter immediately while next 4 genre branches generate.
+      try {
+        const previewResp = await fetch(
+          `/api/game/preview/${encodeURIComponent(sessionId)}/${encodeURIComponent(card.option_id)}?user_id=${encodeURIComponent(USER_ID)}`
+        );
+        if (previewResp.ok) {
+          const preview = await previewResp.json();
+          $("storyPanel").classList.remove("hidden");
+          const div = document.createElement("div");
+          div.className = "chapter";
+          div.innerHTML = `
+            <div class="chapter-meta">Act ${preview.act_number} · ${escapeHtml(preview.genre)}</div>
+            <h3 style="margin: 0.25rem 0 0.5rem;">${escapeHtml(preview.headline)}</h3>
+            <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(preview.chapter_text)}</p>
+          `;
+          $("storyChapters").appendChild(div);
+        }
+      } catch (_) {}
+
+      $("newsSparkToggleLabel").classList.add("hidden");
+      $("headlineList").innerHTML = "";
+      $("choicesStatus").textContent = card.is_finale
+        ? "Wrapping up your timeline..."
+        : "Generating 4 new genre twists in parallel while you read...";
+
+      const isGeneratingFinales =
+        latestPayload &&
+        latestPayload.act_number + 2 >= latestPayload.num_acts;
+      const initialStage = card.is_finale
+        ? "reveal_completed_story (assembling finale)"
+        : isGeneratingFinales
+          ? "FinaleWriter (0/4 ready)"
+          : "BranchWriter (0/4 ready)";
+      const initialKey = card.is_finale
+        ? "reveal_completed_story"
+        : isGeneratingFinales
+          ? "parallel_finale_writer"
+          : "parallel_branch_writer";
+
+      try {
+        const data = await streamGameTurn(
+          {
+            session_id: sessionId,
+            user_id: USER_ID,
+            action: "choose",
+            option_id: card.option_id,
+          },
+          initialStage,
+          initialKey
+        );
+        if (data) {
+          applyPayload(data.payload);
+        }
+      } catch (err) {
+        setStatus(`Error advancing story: ${err.message}`, false);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $("startBtn").onclick = startNewStory;
+    $("playAgainBtn").onclick = startNewStory;
+    $("downloadBtn").onclick = downloadFullStory;
+    $("optionalTheme").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !busy) {
+        event.preventDefault();
+        startNewStory();
+      }
+    });
+  </script>
+</body>
+</html>
